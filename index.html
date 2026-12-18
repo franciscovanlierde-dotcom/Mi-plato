@@ -115,6 +115,9 @@ button.go.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .wlab{display:flex;gap:6px;margin-top:6px}
 .wlab div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column}
 .wlab b{font-size:12px;color:var(--ink)}
+.it button.link{font-size:14px;padding:4px 6px}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin:12px 0 6px}
+@media (max-width:520px){.add #rq{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -210,7 +213,8 @@ button.go.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
 <section class="card" aria-label="Agua y gasto"><h2>Agua y gasto</h2><div id="wkw"></div></section>
 </div>
 <div id="tc" hidden>
-<div class="tabs"><button aria-pressed="true">Preferencias</button></div>
+<div class="tabs"><button data-cfg="p" aria-pressed="true">Preferencias</button><button data-cfg="a" aria-pressed="false">Mis alimentos</button><button data-cfg="r" aria-pressed="false">Mis recetas</button></div>
+<div id="cp">
 <section class="card" aria-label="Tus calorías"><div id="pr"></div></section>
 <section class="card" aria-label="Preferencias">
   <h2>Tu objetivo</h2>
@@ -225,6 +229,57 @@ button.go.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
   <label style="margin-top:10px">Actividad diaria <select id="pact"><option value="1.2">Sedentaria: casi todo el día sentado</option><option value="1.375">Ligera: te movés un poco</option><option value="1.55">Moderada: mucho tiempo de pie o caminando</option><option value="1.725">Alta: trabajo físico</option><option value="1.9">Muy alta: trabajo físico intenso</option></select></label>
   <p class="empty">Elegila sin contar tus entrenamientos: los que cargues en la pestaña Gasto se suman aparte a tu meta. Las calorías de mantenimiento se calculan con la fórmula de Mifflin-St Jeor y son una estimación.</p>
 </section>
+</div>
+<div id="ca" hidden>
+<section class="card" aria-label="Nuevo alimento">
+  <h2 id="fh">Nuevo alimento</h2>
+  <label>Nombre <input id="fn" type="text" maxlength="50" placeholder="ej: Galletitas de arroz"></label>
+  <label style="margin-top:10px">Los valores que cargues son por <select id="fb"><option value="100">100 gramos</option><option value="1">1 gramo</option><option value="u">1 unidad</option></select></label>
+  <div class="g2" style="margin-top:10px">
+   <label>Nombre de la unidad (opcional) <input id="fun" type="text" maxlength="30" placeholder="ej: galletita"></label>
+   <label>Peso de 1 unidad (g) <input id="fuw" type="number" min="0.1" step="any"></label>
+  </div>
+  <div class="g2" style="margin-top:10px">
+   <label>Calorías (kcal) <input id="fk" type="number" min="0" step="any"></label>
+   <label>Proteínas (g) <input id="fp" type="number" min="0" step="any"></label>
+   <label>Carbohidratos (g) <input id="fc" type="number" min="0" step="any"></label>
+   <label>Grasas (g) <input id="ff" type="number" min="0" step="any"></label>
+  </div>
+  <details><summary>Micronutrientes (opcional)</summary>
+   <div class="g2">
+    <label>Fibra (g) <input id="ffi" type="number" min="0" step="any"></label>
+    <label>Calcio (mg) <input id="fca" type="number" min="0" step="any"></label>
+    <label>Hierro (mg) <input id="ffe" type="number" min="0" step="any"></label>
+    <label>Potasio (mg) <input id="fpo" type="number" min="0" step="any"></label>
+    <label>Vitamina C (mg) <input id="fvc" type="number" min="0" step="any"></label>
+    <label>Magnesio (mg) <input id="fmg" type="number" min="0" step="any"></label>
+    <label>Sodio (mg) <input id="fna" type="number" min="0" step="any"></label>
+   </div>
+  </details>
+  <p class="empty">Si elegís "1 unidad", poné el nombre y el peso de la unidad: la app lo usa para convertir. Si el alimento se cuenta por unidades, al agregarlo vas a poder elegir gramos o unidades.</p>
+  <p class="empty" id="fmsg"></p>
+  <div class="photo"><button class="go" id="fsave">Guardar alimento</button><button class="go alt" id="fcancel" hidden>Cancelar</button></div>
+</section>
+<section class="card" aria-label="Mis alimentos"><h2>Mis alimentos</h2><div id="fl"></div></section>
+</div>
+<div id="cr" hidden>
+<section class="card" aria-label="Nueva receta">
+  <h2 id="rh">Nueva receta</h2>
+  <label>Nombre <input id="rn" type="text" maxlength="50" placeholder="ej: Panqueques de avena y cacao"></label>
+  <div class="g2" style="margin-top:10px">
+   <label>¿Cuántas porciones rinde? <input id="rs" type="number" min="1" step="1"></label>
+   <label>Nombre de la porción <input id="ru" type="text" maxlength="30"></label>
+  </div>
+  <label style="margin-top:10px">Peso total ya cocida, en gramos (opcional) <input id="rw" type="number" min="1"></label>
+  <h2 style="margin:16px 0 8px;font-size:16px">Ingredientes</h2>
+  <div class="add"><input id="rq" list="foods" placeholder="Buscar ingrediente" autocomplete="off" aria-label="Ingrediente"><input id="rg" type="number" min="0.1" step="any" aria-label="Cantidad"><select id="rgu" aria-label="Unidad" disabled><option value="g">gramos</option></select><button class="go" id="radd">Agregar</button></div>
+  <div id="ri"></div>
+  <div id="rt"></div>
+  <p class="empty" id="rmsg"></p>
+  <div class="photo"><button class="go" id="rsave">Guardar receta</button><button class="go alt" id="rcancel" hidden>Cancelar</button></div>
+</section>
+<section class="card" aria-label="Mis recetas"><h2>Mis recetas</h2><div id="rl"></div><p class="empty">Para usar una receta, buscala por nombre en la pestaña Alimentación y cargá cuántas porciones comiste (o los gramos).</p></section>
+</div>
 </div>
 </main>
 <script>
@@ -250,11 +305,18 @@ const F=[
 ["Dulce de leche",315,7,55,7,0,250,.1,380,1,20,120],["Tofu",76,8,1.9,4.8,.3,350,5.4,121,.1,30,7],
 ["Clara de huevo",52,10.9,.7,.2,0,7,.1,163,0,11,166],["Tostada de arroz",387,8.2,81.5,2.8,4.2,7,1.1,237,0,130,29],["Cacao amargo en polvo",228,19.6,57.9,13.7,33.2,128,13.9,1524,0,499,21],
 ["Pera", 57, 0.4, 15.2, 0.1, 3.1, 9, 0.2, 116, 4.3, 7, 1],["Durazno", 39, 0.9, 9.5, 0.3, 1.5, 6, 0.3, 190, 6.6, 9, 0],["Uva", 69, 0.7, 18, 0.2, 0.9, 10, 0.4, 191, 3.2, 7, 2],["Mandarina", 53, 0.8, 13.3, 0.3, 1.8, 37, 0.2, 166, 26.7, 12, 2],["Kiwi", 61, 1.1, 14.7, 0.5, 3, 34, 0.3, 312, 92.7, 17, 3],["Sandía", 30, 0.6, 7.6, 0.2, 0.4, 7, 0.2, 112, 8.1, 10, 1],["Ananá", 50, 0.5, 13.1, 0.1, 1.4, 13, 0.3, 109, 47.8, 12, 1],["Limón", 29, 1.1, 9.3, 0.3, 2.8, 26, 0.6, 138, 53, 8, 2],["Cebolla", 40, 1.1, 9.3, 0.1, 1.7, 23, 0.2, 146, 7.4, 10, 4],["Pimiento rojo", 31, 1, 6, 0.3, 2.1, 7, 0.4, 211, 127.7, 12, 4],["Pepino", 15, 0.7, 3.6, 0.1, 0.5, 16, 0.3, 147, 2.8, 13, 2],["Choclo cocido", 96, 3.4, 21, 1.5, 2.4, 2, 0.5, 218, 5.5, 26, 1],["Arvejas cocidas", 84, 5.4, 15.6, 0.2, 5.5, 27, 1.5, 271, 14.2, 39, 3],["Zapallito cocido", 17, 1.2, 3.1, 0.3, 1, 15, 0.4, 253, 3.9, 18, 3],["Porotos negros cocidos", 132, 8.9, 23.7, 0.5, 8.7, 27, 2.1, 355, 0, 70, 1],["Quinoa cocida", 120, 4.4, 21.3, 1.9, 2.8, 17, 1.5, 172, 0, 64, 7],["Polenta cocida", 70, 1.6, 15, 0.4, 1, 2, 0.3, 38, 0, 6, 1],["Merluza cocida", 100, 21, 0, 1.5, 0, 15, 0.4, 350, 0, 30, 90],["Lomo de cerdo cocido", 200, 27, 0, 9.4, 0, 20, 1, 390, 0, 28, 60],["Jamón cocido", 110, 17, 1, 4, 0, 10, 0.8, 300, 0, 18, 1100],["Ricota", 174, 11.3, 3, 13, 0, 207, 0.4, 105, 0, 11, 84],["Queso semiduro", 330, 22, 1, 27, 0, 700, 0.3, 90, 0, 25, 650],["Mozzarella", 280, 28, 3, 17, 0, 505, 0.4, 76, 0, 20, 627],["Queso crema", 342, 6, 4, 34, 0, 98, 0.4, 138, 0, 9, 321],["Leche descremada", 34, 3.4, 5, 0.1, 0, 122, 0, 166, 0, 11, 42],["Yogur griego natural", 97, 9, 4, 5, 0, 100, 0, 141, 0, 11, 35],["Galletitas de agua", 421, 9, 72, 11, 2.5, 80, 3.5, 140, 0, 30, 800],["Galletitas rellenas tipo Oreo", 471, 4.7, 70, 20, 2.9, 20, 3, 150, 0, 30, 450],["Medialuna", 406, 8, 46, 21, 2, 40, 2.5, 120, 0, 20, 380],["Empanada de carne al horno", 250, 9, 26, 12, 1.5, 40, 1.8, 180, 1, 18, 500],["Milanesa de carne al horno", 220, 22, 12, 9, 0.5, 30, 2, 300, 0, 25, 400],["Pizza de muzzarella", 266, 11, 33, 10, 2, 180, 2.5, 172, 1, 22, 598],["Chocolate negro", 598, 7.8, 45.9, 42.6, 10.9, 73, 11.9, 715, 0, 228, 20],["Maní", 567, 25.8, 16.1, 49.2, 8.5, 92, 4.6, 705, 0, 168, 18],["Semillas de chía", 486, 16.5, 42, 30.7, 34.4, 631, 7.7, 407, 1.6, 335, 16],["Pasta de maní", 588, 25, 20, 50, 6, 49, 1.7, 649, 0, 168, 17],["Miel", 304, 0.3, 82.4, 0, 0.2, 6, 0.4, 52, 0.5, 2, 4],["Mermelada", 250, 0.4, 65, 0, 1, 20, 0.3, 75, 3, 3, 30],["Mayonesa", 680, 1, 0.6, 75, 0, 8, 0.2, 20, 0, 2, 635],["Granola", 471, 10, 64, 20, 7, 50, 3, 340, 0, 100, 26],["Harina de trigo", 364, 10, 76, 1, 2.7, 15, 1.2, 107, 0, 22, 2],["Proteína en polvo", 400, 80, 8, 6, 0, 400, 1, 400, 0, 60, 400],["Gaseosa cola", 42, 0, 10.6, 0, 0, 2, 0, 2, 0, 0, 4],["Cerveza", 43, 0.5, 3.6, 0, 0, 4, 0, 27, 0, 6, 4],["Vino tinto", 85, 0.1, 2.6, 0, 0, 8, 0.5, 127, 0, 12, 4],["Café sin azúcar", 1, 0.1, 0, 0, 0, 2, 0, 49, 0, 3, 2],["Jugo de naranja", 45, 0.7, 10.4, 0.2, 0.2, 11, 0.2, 200, 50, 11, 1],["Fideos secos", 371, 13, 75, 1.5, 3.2, 21, 3.3, 223, 0, 53, 6],["Arroz blanco crudo", 365, 7, 80, 0.7, 1.3, 28, 0.8, 115, 0, 25, 5]];
+const NB=F.length;
+// Cada alimento base tiene un id permanente. Si agregás alimentos nuevos, sumá su fila a F y su id a BID, en la misma posición.
+const BID=["huevo", "pechuga-de-pollo-cocida", "carne-vacuna-magra-cocida", "salmon", "atun-al-natural", "arroz-blanco-cocido", "arroz-integral-cocido", "fideos-cocidos", "pan-blanco", "pan-integral", "avena", "papa-hervida", "batata-cocida", "lentejas-cocidas", "garbanzos-cocidos", "leche-entera", "yogur-natural", "queso-cremoso", "manzana", "banana", "naranja", "frutilla", "palta", "tomate", "zanahoria", "espinaca-cruda", "brocoli-cocido", "lechuga", "zapallo-cocido", "almendras", "nueces", "aceite-de-oliva", "manteca", "azucar", "dulce-de-leche", "tofu", "clara-de-huevo", "tostada-de-arroz", "cacao-amargo-en-polvo", "pera", "durazno", "uva", "mandarina", "kiwi", "sandia", "anana", "limon", "cebolla", "pimiento-rojo", "pepino", "choclo-cocido", "arvejas-cocidas", "zapallito-cocido", "porotos-negros-cocidos", "quinoa-cocida", "polenta-cocida", "merluza-cocida", "lomo-de-cerdo-cocido", "jamon-cocido", "ricota", "queso-semiduro", "mozzarella", "queso-crema", "leche-descremada", "yogur-griego-natural", "galletitas-de-agua", "galletitas-rellenas-tipo-oreo", "medialuna", "empanada-de-carne-al-horno", "milanesa-de-carne-al-horno", "pizza-de-muzzarella", "chocolate-negro", "mani", "semillas-de-chia", "pasta-de-mani", "miel", "mermelada", "mayonesa", "granola", "harina-de-trigo", "proteina-en-polvo", "gaseosa-cola", "cerveza", "vino-tinto", "cafe-sin-azucar", "jugo-de-naranja", "fideos-secos", "arroz-blanco-crudo"];
+const IDX={};
+const fid=i=>i<NB?BID[i]:(F[i]&&F[i][15]?F[i][15]:null);
+function rebuildIdx(){for(const k in IDX)delete IDX[k];F.forEach((f,i)=>{const id=i<NB?BID[i]:f[15];if(id)IDX[id]=i})}
+function regFood(row){if(!row[15])row[15]="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);F.push(row);S.custom.push(row);IDX[row[15]]=F.length-1;return F.length-1}
 const nz=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const stem=w=>w.length>3&&w.endsWith("es")?w.slice(0,-2):w.length>3&&w.endsWith("s")?w.slice(0,-1):w;
-function findFood(q){const qn=nz(q).replace(/\bgalleta(s)?\b/g,"galletita$1");if(!qn)return -1;let i=F.findIndex(f=>nz(f[0])===qn);if(i>=0)return i;
+function findFood(q){const qn=nz(q).replace(/\bgalleta(s)?\b/g,"galletita$1");if(!qn)return -1;let i=F.findIndex(f=>!f[14]&&nz(f[0])===qn);if(i>=0)return i;
  const qw=qn.split(/\s+/).map(stem);
- const sc=F.map((f,k)=>{const fw=nz(f[0]).split(/\s+/);return qw.every(w=>fw.some(x=>x.startsWith(w)))?[k,fw.length]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+ const sc=F.map((f,k)=>{if(f[14])return null;const fw=nz(f[0]).split(/\s+/);return qw.every(w=>fw.some(x=>x.startsWith(w)))?[k,fw.length]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]);
  return sc.length?sc[0][0]:-1}
 const MEALS=[["d","Desayuno"],["a","Almuerzo"],["m","Merienda"],["c","Cena"]];
 const MIC=[["Fibra","g",5,28],["Calcio","mg",6,1000],["Hierro","mg",7,14],["Potasio","mg",8,3400],["Vitamina C","mg",9,90],["Magnesio","mg",10,400],["Sodio (máx.)","mg",11,2300]];
@@ -262,10 +324,17 @@ const K="plato-dia-v1";
 const $=id=>document.getElementById(id);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const today=ymd(new Date());
-let S={ver:3,goal:2000,weight:70,water:{},waterGoal:2.5,prof:{obj:"mant",sex:"m",h:0,age:0,act:1.375},burn:{},custom:[],days:{}},cur="d",view=today,pane="f",back="f";
+let S={ver:4,recipes:[],goal:2000,weight:70,water:{},waterGoal:2.5,prof:{obj:"mant",sex:"m",h:0,age:0,act:1.375},burn:{},custom:[],days:{}},cur="d",view=today,pane="f",back="f";
 function dm(){return S.days[view]||(S.days[view]={d:[],a:[],m:[],c:[]})}
-try{const r=JSON.parse(localStorage.getItem(K)||"null");if(r){S.goal=r.goal||2000;S.custom=Array.isArray(r.custom)?r.custom:[];S.custom.forEach(c=>F.push(c));S.days=r.days||{};S.burn=r.burn||{};S.weight=r.weight||70;S.prof=Object.assign(S.prof,r.prof||{});S.water=r.water||{};S.waterGoal=r.waterGoal||2.5;{const v=r.ver||0,sh=(from,by)=>Object.values(S.days).forEach(d=>Object.values(d).forEach(a=>a.forEach(it=>{if(it[0]>=from)it[0]+=by})));if(v<2)sh(36,3);if(v<3)sh(39,49)}if(r.meals&&r.day&&!S.days[r.day])S.days[r.day]=r.meals}}catch(e){}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+try{const r=JSON.parse(localStorage.getItem(K)||"null");if(r){S.goal=r.goal||2000;S.custom=Array.isArray(r.custom)?r.custom:[];S.custom.forEach(c=>F.push(c));S.days=r.days||{};S.burn=r.burn||{};S.weight=r.weight||70;S.prof=Object.assign(S.prof,r.prof||{});S.water=r.water||{};S.waterGoal=r.waterGoal||2.5;S.recipes=Array.isArray(r.recipes)?r.recipes:[];{const v=r.ver||0,sh=(from,by)=>Object.values(S.days).forEach(d=>Object.values(d).forEach(a=>a.forEach(it=>{if(it[0]>=from)it[0]+=by})));
+S.custom.forEach((c,k)=>{if(!c[15])c[15]="c"+k});rebuildIdx();
+if(v>=4){const toI=x=>IDX[x]!==undefined?IDX[x]:-1;
+ Object.values(S.days).forEach(d=>Object.keys(d).forEach(t=>{d[t]=d[t].map(it=>[toI(it[0]),...it.slice(1)]).filter(it=>it[0]>=0)}));
+ S.recipes.forEach(x=>{x.idx=toI(x.id);x.ing=(x.ing||[]).map(y=>[toI(y[0]),...y.slice(1)]).filter(y=>y[0]>=0)});S.recipes=S.recipes.filter(x=>x.idx>=0)}
+else{if(v<2)sh(36,3);if(v<3)sh(39,49)}}if(r.meals&&r.day&&!S.days[r.day])S.days[r.day]=r.meals}}catch(e){}
+function toStore(){const days={};for(const k in S.days){const m={};for(const t in S.days[k])m[t]=S.days[k][t].map(it=>[fid(it[0]),...it.slice(1)]);days[k]=m}
+ return {...S,ver:4,days,recipes:S.recipes.map(r=>({...r,id:fid(r.idx),idx:undefined,ing:r.ing.map(x=>[fid(x[0]),...x.slice(1)])}))}}
+function save(){try{localStorage.setItem(K,JSON.stringify(toStore()))}catch(e){}}
 const n=(v,d=0)=>Number(v).toLocaleString("es-AR",{maximumFractionDigits:d});
 function tot(items){const t=Array(12).fill(0);items.forEach(([i,g])=>{for(let k=1;k<12;k++)t[k]+=F[i][k]*g/100});return t}
 function bar(label,val,goal,unit,col,max){const p=Math.min(100,val/goal*100),over=max&&val>goal;
@@ -281,10 +350,10 @@ $("micros").innerHTML=MIC.map(([l,u,k,g])=>bar(l,t[k],g,u,"var(--ok)",l.includes
 $("meals").innerHTML=MEALS.map(([id,name])=>{const it=M[id],mt=tot(it);
 return `<div class="meal"><h3>${name}<span>${n(mt[1])} kcal</span></h3>`+(it.length?it.map(([i,g,u,lb],j)=>`<div class="it"><div>${F[i][0]} · ${u?`${n(u)} ${lb} (${n(g)} g)`:`${n(g)} g`}<small>${n(F[i][1]*g/100)} kcal · P ${n(F[i][2]*g/100,1)} · C ${n(F[i][3]*g/100,1)} · G ${n(F[i][4]*g/100,1)}</small></div><button data-m="${id}" data-j="${j}" aria-label="Quitar ${F[i][0]}">×</button></div>`).join(""):`<p class="empty">Todavía no agregaste nada.</p>`)+`</div>`}).join("");
 $("tabs").innerHTML=MEALS.map(([id,name])=>`<button data-t="${id}" aria-pressed="${id===cur}">${name}</button>`).join("");
-$("tf").hidden=pane!=="f";$("tb").hidden=pane!=="g";$("tc").hidden=pane!=="c";$("ts").hidden=pane!=="s";$("dn").hidden=pane==="c"||pane==="s";document.querySelectorAll("[data-pg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pg===pane));if(!keep){burnForm();profForm()}burnSummary();profSummary();waterRender();if(pane==="s")weekRender();save()}
+$("tf").hidden=pane!=="f";$("tb").hidden=pane!=="g";$("tc").hidden=pane!=="c";$("ts").hidden=pane!=="s";$("cp").hidden=cfg!=="p";$("ca").hidden=cfg!=="a";$("cr").hidden=cfg!=="r";document.querySelectorAll("[data-cfg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cfg===cfg));if(pane==="c"){foodList();recList()}$("dn").hidden=pane==="c"||pane==="s";document.querySelectorAll("[data-pg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pg===pane));if(!keep){burnForm();profForm()}burnSummary();profSummary();waterRender();if(pane==="s")weekRender();save()}
 // columnas de F: 5=fibra,6=calcio,7=hierro,8=potasio,9=vitC,10=magnesio,11=sodio; MIC usa índices de F
 function val(t,k){return t[k+1]}
-function fillList(){$("foods").innerHTML=F.map(f=>`<option value="${f[0].replace(/"/g,"")}">`).join("")}fillList();
+function fillList(){$("foods").innerHTML=F.filter(f=>!f[14]).map(f=>`<option value="${f[0].replace(/"/g,"")}">`).join("")}fillList();
 async function lookup(q){
  const qw=nz(q).split(/\s+/).filter(Boolean).map(stem);
  const base="https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=24&lc=es&sort_by=unique_scans_n&fields=product_name,nutriments,serving_quantity&search_terms="+encodeURIComponent(q);
@@ -309,7 +378,7 @@ let i=findFood(q);
 if(aBusy){$("msg").textContent="Estoy buscando el alimento, esperá un momento.";return}
 let extra="";
 if(i<0){const b=$("addb");b.disabled=true;$("msg").textContent=`Buscando “${q}” en internet…`;
- try{const f=(await lookup(q))[0];F.push(f);S.custom.push(f);i=F.length-1;fillList();extra=` Valores buscados en internet: ${n(f[1])} kcal cada 100 g (aproximados).`}
+ try{const f=(await lookup(q))[0];i=regFood(f);fillList();extra=` Valores buscados en internet: ${n(f[1])} kcal cada 100 g (aproximados).`}
  catch(e){$("msg").textContent=e.message==="nosample"?"No pude conectarme para buscar. Abrí la app desde claude.ai para usar la búsqueda.":(e&&e.code==="not_granted")?"Necesito tu permiso para buscar en internet. Probá de nuevo y aceptá el aviso.":"No pude encontrar los valores de ese alimento. Probá con otro nombre.";return}
  finally{b.disabled=false}}
 const uu=$("gu").value==="u"&&uOf(i),gr=uu?g*uu[1]:g;dm()[cur].push(uu?[i,gr,g,uu[0]]:[i,g]);$("q").value="";unitSync();$("msg").textContent=`Agregado: ${F[i][0]}, ${uu?n(g)+" "+uu[0]+" ("+n(gr)+" g)":n(g)+" g"}.${extra}`;render();$("q").focus()};
@@ -322,6 +391,12 @@ if(b.dataset.pg){const t=b.dataset.pg;if(t==="c"&&pane==="c")pane=back;else{back
 if(b.dataset.obj){S.prof.obj=b.dataset.obj;applyProf();render()}
 if(b.dataset.wa!==undefined){const w=ww();w.ml=Math.max(0,(w.ml||0)+parseInt(b.dataset.wa));render(true)}
 if(b.dataset.wm!==undefined){const w=ww();w.mate=Math.max(0,Math.round(((w.mate||0)+parseFloat(b.dataset.wm))*2)/2);render(true)}
+if(b.dataset.cfg){cfg=b.dataset.cfg;render()}
+if(b.dataset.fe!==undefined)foodLoad(+b.dataset.fe);
+if(b.dataset.fd!==undefined){const f=F[+b.dataset.fd];if(f&&confirm(`¿Quitar "${f[0]}" de tu lista? Lo que ya cargaste en tus días se mantiene.`)){f[14]=1;fillList();render()}}
+if(b.dataset.re!==undefined)recLoad(+b.dataset.re);
+if(b.dataset.rd!==undefined){const r=S.recipes[+b.dataset.rd];if(r&&confirm(`¿Quitar la receta "${r.name}"? Lo que ya cargaste en tus días se mantiene.`)){F[r.idx][14]=1;S.recipes.splice(+b.dataset.rd,1);fillList();render()}}
+if(b.dataset.rx!==undefined){RD.ing.splice(+b.dataset.rx,1);recDraft()}
 if(b.dataset.cd!==undefined)pickCand(+b.dataset.cd);
 if(b.dataset.wk!==undefined){wo=Math.max(0,wo+(+b.dataset.wk));render()}
 if(b.dataset.cam!==undefined)camOpen();
@@ -330,7 +405,7 @@ if(b.dataset.snap!==undefined)camSnap();
 if(b.dataset.closecam!==undefined)camStop();
 if(b.dataset.pno!==undefined){PH=null;pRender()}
 if(b.dataset.pd!==undefined&&PH){PH.items.splice(+b.dataset.pd,1);if(!PH.items.length)PH=null;pRender()}
-if(b.dataset.pok!==undefined&&PH){PH.items.forEach(it=>{F.push(it.f);S.custom.push(it.f);dm()[cur].push([F.length-1,it.g])});PH=null;pRender();fillList();$("pm").textContent="Agregado a la comida.";render()}
+if(b.dataset.pok!==undefined&&PH){PH.items.forEach(it=>{dm()[cur].push([regFood(it.f),it.g])});PH=null;pRender();fillList();$("pm").textContent="Agregado a la comida.";render()}
 if(b.dataset.ex){const w=wb(),k=b.dataset.ex,i=w.ex.indexOf(k);if(i<0){w.ex.push(k);w.min[k]=w.min[k]||(k==="gym"?60:30);if(k==="gym"&&w.sets==null)w.sets=15;if(k==="car"&&!(w.cardio||[]).length)w.cardio=[newC("tm")]}else w.ex.splice(i,1);render()
 if(b.dataset.addc!==undefined){wb().cardio.push(newC("tm"));render()}
 if(b.dataset.delc!==undefined){const w=wb();w.cardio.splice(+b.dataset.delc,1);if(!w.cardio.length)w.ex=w.ex.filter(x=>x!=="car");render()}}});
@@ -388,7 +463,7 @@ function unitSync(){const i=findFood($("q").value);if(i===lastI)return;lastI=i;
  const u=i>=0?uOf(i):null,s=$("gu");
  s.innerHTML=`<option value="g">gramos</option>`+(u?`<option value="u">${u[0]}</option>`:"");s.disabled=!u;
  if(u&&u[2]){s.value="u";$("g").value=1}else{s.value="g";if(i>=0)$("g").value=100}
- if(u)$("msg").textContent=`Una ${u[3]} equivale a unos ${n(u[1],1)} g. Podés elegir gramos o ${u[0]}.`}
+ if(u)$("msg").textContent=`1 ${u[3]} equivale a unos ${n(u[1],1)} g. Podés elegir gramos o ${u[0]}.`}
 $("q").addEventListener("input",unitSync);$("q").addEventListener("change",unitSync);
 function ww(){return S.water[view]||(S.water[view]={ml:0,mate:0})}
 function waterRender(){const w=S.water[view]||{ml:0,mate:0},ml=w.ml||0,mt=w.mate||0,g=S.waterGoal>0?S.waterGoal:2.5,tot=ml/1000+mt;
@@ -413,7 +488,7 @@ async function autoFind(q){if(aBusy||$("q").value.trim()!==q)return;aBusy=true;c
 let CAND=[];
 function cdRender(){const el=$("cd");el.innerHTML=CAND.map((f,k)=>`<button class="cand" data-cd="${k}">${f[0]}<small>${n(f[1])} kcal cada 100 g${f[12]?`, porción de ${n(f[12][1])} g`:""}</small></button>`).join("")}
 function pickCand(k){const f=CAND[k];if(!f)return;let j=F.findIndex(x=>nz(x[0])===nz(f[0]));
- if(j<0){F.push(f);S.custom.push(f);j=F.length-1;fillList();save()}
+ if(j<0){j=regFood(f);fillList();save()}
  CAND=[];cdRender();$("q").value=F[j][0];lastI=-2;unitSync();const u=uOf(j);
  $("msg").textContent=`${F[j][0]}: ${n(F[j][1])} kcal cada 100 g (aproximado). ${u?`Lo podés cargar en gramos o en ${u[0]}.`:"Se carga en gramos."}`}
 $("q").addEventListener("input",()=>{if(CAND.length){CAND=[];cdRender()}});
@@ -431,6 +506,61 @@ function weekRender(){
  $("wkm").innerHTML=nL?MIC.map(([l,u,k,g])=>bar(l,av(k),g,u,"var(--ok)",l.includes("máx"))).join(""):"";
  const Wd=days.filter(x=>x.wl>0),Bd=days.filter(x=>x.B>0),wa=Wd.length?Wd.reduce((s,x)=>s+x.wl,0)/Wd.length:0,ba=Bd.length?Bd.reduce((s,x)=>s+x.B,0)/Bd.length:0,wg=S.waterGoal>0?S.waterGoal:2.5;
  $("wkw").innerHTML=bar("Agua promedio (incluye mate)",wa,wg,"L","var(--p)")+`<p class="empty">${Wd.length?`Promedio de ${Wd.length} ${Wd.length===1?"día":"días"} con agua registrada.`:"Todavía no registraste agua en esta semana."}</p><div class="kcal" style="margin-top:10px"><b style="color:var(--r)">${n(ba)}</b><span>kcal de gasto por día${Bd.length?`, promedio de ${Bd.length} ${Bd.length===1?"día":"días"} con actividad`:". Sin actividad registrada"}</span></div>`}
+let cfg="p",foodEdit=-1,RD={ing:[],edit:-1},rlast=-2;
+const plu=s=>/[aeiou]$/i.test(s)?s+"s":/z$/i.test(s)?s.slice(0,-1)+"ces":s+"es";
+const cu=s=>String(s).replace(/[<>&"'`]/g,"").trim().slice(0,50);
+const MI=["ffi","fca","ffe","fpo","fvc","fmg","fna"],FI=["fk","fp","fc","ff",...MI];
+function foodClear(){foodEdit=-1;["fn","fun","fuw",...FI].forEach(id=>$(id).value="");$("fb").value="100";$("fh").textContent="Nuevo alimento";$("fcancel").hidden=true;$("fmsg").textContent=""}
+function foodLoad(k){const f=F[k];if(!f)return;foodEdit=k;$("fn").value=f[0];$("fb").value="100";$("fun").value=f[12]?f[12][3]:"";$("fuw").value=f[12]?f[12][1]:"";
+ FI.forEach((id,j)=>$(id).value=+(+f[j+1]).toFixed(2));$("fh").textContent="Editar alimento";$("fcancel").hidden=false;$("fmsg").textContent="";$("fn").scrollIntoView({block:"center"})}
+function foodSave(){const v=id=>parseFloat($(id).value)||0,m=$("fmsg"),name=cu($("fn").value),b=$("fb").value,un=cu($("fun").value),uw=v("fuw");
+ if(!name){m.textContent="Escribí un nombre.";return}
+ if(F.some((f,k)=>!f[14]&&k!==foodEdit&&nz(f[0])===nz(name))){m.textContent="Ya existe un alimento o receta con ese nombre.";return}
+ if($("fk").value===""){m.textContent="Cargá al menos las calorías.";return}
+ if(b==="u"&&!(un&&uw>0)){m.textContent="Para cargar por unidad, escribí cómo se llama la unidad y cuánto pesa en gramos.";return}
+ if(un&&!(uw>0)){m.textContent="Si ponés una unidad, indicá cuánto pesa en gramos.";return}
+ const k=b==="100"?1:b==="1"?100:100/uw,vals=FI.map(id=>Math.round(v(id)*k*1000)/1000);
+ if(vals[0]>900){m.textContent="Eso da más de 900 kcal cada 100 g. Revisá si elegiste bien la base (100 g, 1 g o 1 unidad).";return}
+ const row=[name,...vals];if(un&&uw>0)row[12]=[plu(un),uw,b==="u"?1:0,un];row[13]="u";
+ if(foodEdit>=0){const o=F[foodEdit];row[14]=o[14];row[15]=o[15];o.splice(0,o.length,...row)}else{regFood(row)}
+ fillList();recalcRecipes();foodClear();m.textContent=`Guardado: ${name}. Ya lo podés buscar en Alimentación.`;render()}
+function foodList(){const L=F.map((f,k)=>[f,k]).filter(([f])=>f[13]==="u"&&!f[14]);
+ $("fl").innerHTML=L.length?L.map(([f,k])=>`<div class="it"><div>${f[0]}<small>${n(f[1])} kcal, P ${n(f[2],1)}, C ${n(f[3],1)}, G ${n(f[4],1)} cada 100 g${f[12]?`. 1 ${f[12][3]} = ${n(f[12][1],1)} g`:""}</small></div><div><button class="link" data-fe="${k}">Editar</button><button class="link" data-fd="${k}">Quitar</button></div></div>`).join(""):`<p class="empty">Todavía no creaste ningún alimento.</p>`}
+function recipeCalc(rec){let tg=0;const t=Array(12).fill(0);rec.ing.forEach(([i,g])=>{const f=F[i];if(!f)return;tg+=g;for(let k=1;k<12;k++)t[k]+=f[k]*g/100});
+ const w=rec.w>0?rec.w:tg;if(!(w>0))return null;const nn=rec.n>0?rec.n:1,un=rec.un||"porción";
+ const row=[rec.name,...t.slice(1).map(x=>Math.round(x*100/w*1000)/1000)];row[12]=[plu(un),w/nn,1,un];row[13]="r";
+ return {row,total:t,w,n:nn}}
+function recalcRecipes(){for(let p=0;p<2;p++)S.recipes.forEach(r=>{const c=recipeCalc(r);if(!c)return;const o=F[r.idx];c.row[14]=o[14];c.row[15]=o[15];o.splice(0,o.length,...c.row)})}
+function rUnit(){const i=findFood($("rq").value);if(i===rlast)return;rlast=i;const u=i>=0?uOf(i):null,s=$("rgu");
+ s.innerHTML=`<option value="g">gramos</option>`+(u?`<option value="u">${u[0]}</option>`:"");s.disabled=!u;
+ if(u&&u[2]){s.value="u";$("rg").value=1}else{s.value="g";if(i>=0)$("rg").value=100}}
+function recDraft(){const rec={ing:RD.ing,n:parseFloat($("rs").value)||1,un:cu($("ru").value)||"porción",w:parseFloat($("rw").value)||0,name:"x"},c=recipeCalc(rec);
+ $("ri").innerHTML=RD.ing.length?RD.ing.map(([i,g,q,lb],k)=>`<div class="it"><div>${F[i][0]} · ${q?`${n(q)} ${lb} (${n(g)} g)`:`${n(g)} g`}</div><button data-rx="${k}" aria-label="Quitar ${F[i][0]}">×</button></div>`).join(""):`<p class="empty">Todavía no agregaste ingredientes.</p>`;
+ $("rt").innerHTML=c?`<p class="empty">Total de la receta: ${n(c.total[1])} kcal en ${n(c.w)} g. Por ${rec.un}: ${n(c.total[1]/c.n)} kcal, P ${n(c.total[2]/c.n,1)}, C ${n(c.total[3]/c.n,1)}, G ${n(c.total[4]/c.n,1)}.</p>`:""}
+function recClear(){RD={ing:[],edit:-1};["rn","rw","rq"].forEach(id=>$(id).value="");$("rs").value=1;$("ru").value="porción";$("rg").value=100;$("rh").textContent="Nueva receta";$("rcancel").hidden=true;$("rmsg").textContent="";rlast=-2;rUnit();recDraft()}
+function recAdd(){const m=$("rmsg"),i=findFood($("rq").value),q=parseFloat($("rg").value);
+ if(i<0){m.textContent="Elegí un ingrediente de la lista. Si no está, creá el alimento en Mis alimentos.";return}
+ if(RD.edit>=0&&i===S.recipes[RD.edit].idx){m.textContent="Una receta no puede incluirse a sí misma.";return}
+ if(!(q>0)){m.textContent="Poné una cantidad mayor a 0.";return}
+ const uu=$("rgu").value==="u"&&uOf(i),g=uu?q*uu[1]:q;
+ RD.ing.push(uu?[i,g,q,uu[0]]:[i,g]);$("rq").value="";rlast=-2;rUnit();m.textContent="";recDraft();$("rq").focus()}
+function recSave(){const m=$("rmsg"),name=cu($("rn").value),own=RD.edit>=0?S.recipes[RD.edit].idx:-1;
+ if(!name){m.textContent="Escribí el nombre de la receta.";return}
+ if(F.some((f,k)=>!f[14]&&k!==own&&nz(f[0])===nz(name))){m.textContent="Ya existe un alimento o receta con ese nombre.";return}
+ if(!RD.ing.length){m.textContent="Agregá al menos un ingrediente.";return}
+ const rec={name,ing:RD.ing,n:Math.max(1,parseFloat($("rs").value)||1),un:cu($("ru").value)||"porción",w:parseFloat($("rw").value)||0},c=recipeCalc(rec);
+ if(!c){m.textContent="La receta no tiene peso. Revisá las cantidades.";return}
+ if(RD.edit>=0){rec.idx=own;S.recipes[RD.edit]=rec;const o=F[own];c.row[14]=o[14];c.row[15]=o[15];o.splice(0,o.length,...c.row)}
+ else{rec.idx=regFood(c.row);S.recipes.push(rec)}
+ fillList();recalcRecipes();recClear();$("rmsg").textContent=`Receta guardada: ${name}. Buscala por nombre en Alimentación.`;render()}
+function recLoad(k){const r=S.recipes[k];if(!r)return;RD={ing:r.ing.map(x=>x.slice()),edit:k};$("rn").value=r.name;$("rs").value=r.n;$("ru").value=r.un;$("rw").value=r.w||"";$("rq").value="";
+ $("rh").textContent="Editar receta";$("rcancel").hidden=false;$("rmsg").textContent="";rlast=-2;rUnit();recDraft();$("rn").scrollIntoView({block:"center"})}
+function recList(){$("rl").innerHTML=S.recipes.length?S.recipes.map((r,k)=>{const c=recipeCalc(r);if(!c)return"";const ps=c.total.map(x=>x/c.n);
+ return `<div class="it"><div>${r.name}<small>${n(c.n)} ${c.n===1?r.un:plu(r.un)}. Cada ${r.un}: ${n(ps[1])} kcal, P ${n(ps[2],1)}, C ${n(ps[3],1)}, G ${n(ps[4],1)}. ${r.ing.length} ingredientes.</small></div><div><button class="link" data-re="${k}">Editar</button><button class="link" data-rd="${k}">Quitar</button></div></div>`}).join(""):`<p class="empty">Todavía no creaste ninguna receta.</p>`}
+$("fsave").onclick=foodSave;$("fcancel").onclick=foodClear;$("radd").onclick=recAdd;$("rsave").onclick=recSave;$("rcancel").onclick=recClear;
+["rs","ru","rw"].forEach(id=>$(id).addEventListener("input",recDraft));
+$("rq").addEventListener("input",rUnit);$("rq").addEventListener("change",rUnit);
+$("rq").addEventListener("keydown",e=>{if(e.key==="Enter")recAdd()});
 function budgetNote(Bc){const r=calcProf();let s;
  if(r&&S.goal===r.goal){const d=r.goal-r.tdee;s=`Base de mantenimiento: ${n(r.tdee)} kcal`+(d?`, ${d>0?"más":"menos"} ${n(Math.abs(d))} por tu objetivo`:"")}
  else s=`Meta: ${n(S.goal)} kcal`;
@@ -482,10 +612,11 @@ document.addEventListener("change",e=>{const x=e.target;
 document.addEventListener("change",e=>{const x=e.target;if(x.tagName==="SELECT"&&x.dataset.c!==undefined){const c=wb().cardio[+x.dataset.c];if(c){const nc=newC(x.value);c.t=nc.t;c.sp=nc.sp;c.v=nc.v;render()}}});
 $("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);$("hoy").onclick=()=>{view=today;render()};
 
-$("exp").onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="plato-del-dia-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("exp").onclick=()=>{const b=new Blob([JSON.stringify(toStore())],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="plato-del-dia-"+today+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $("imp").onclick=()=>$("impf").click();
 $("impf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d||typeof d.days!=="object")throw 0;localStorage.setItem(K,JSON.stringify(d));location.reload()}catch(x){alert("El archivo no es válido.")}})};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+recClear();foodClear();
 render();
 </script>
 </body>

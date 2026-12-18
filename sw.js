@@ -1,5 +1,5 @@
 // Service worker: guarda la app en el celular para que abra sin conexión.
-const C = "plato-v2";
+const C = "plato-v4";
 const ARCHIVOS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
