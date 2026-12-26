@@ -166,12 +166,31 @@ h2{letter-spacing:-.01em;color:var(--p)}
 input,select{background:rgba(8,9,10,.55);color:var(--ink)}
 option{background:#171A1D}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;margin:0;color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary i{font-style:normal;font-size:13px;color:var(--ok)}
+.fold summary i::after{content:"Ver más"}
+.fold[open] summary i::after{content:"Ver menos"}
+.fold[open] summary{margin-bottom:14px}
+.fold[open]>:not(summary){animation:in .35s cubic-bezier(.2,.8,.2,1)}
+#tc{position:fixed;inset:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;background:rgba(8,9,10,.88);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);animation:up .4s cubic-bezier(.2,.8,.2,1)}
+.sheet{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.x{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:24px;cursor:pointer}
+.goal{display:block;color:var(--mut)}
+.goal input{display:block;width:100%;margin-top:6px;font-size:36px;font-weight:800;text-align:center}
+#tf,#tb,#ts,#cp,#ca,#cr{animation:in .4s cubic-bezier(.2,.8,.2,1)}
+button,input,select,textarea{transition:transform .2s,background-color .25s,border-color .25s,box-shadow .25s,color .25s}
+.msg{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
 <div class="top"><div class="brand"><img src="logo.png" alt="" width="52" height="52"><h1>Nutr<span>.ia</span></h1></div><button id="gear" data-pg="c" aria-pressed="false" aria-label="Configuración" title="Configuración">⚙︎</button></div>
-<nav class="tabs" id="nav" aria-label="Secciones"><button data-pg="f" aria-pressed="true">Alimentación</button><button data-pg="g" aria-pressed="false">Gasto</button><button data-pg="s" aria-pressed="false">Semana</button></nav>
+<nav class="tabs" id="nav" aria-label="Secciones"><button data-pg="f" aria-pressed="true">Alimentación</button><button data-pg="g" aria-pressed="false">Agua</button><button data-pg="s" aria-pressed="false">Semana</button></nav>
 <div id="dn"><div class="nav"><button id="prev" aria-label="Día anterior">‹</button><p class="sub" id="fecha" aria-live="polite"></p><button id="next" aria-label="Día siguiente">›</button></div>
 <div class="strip" id="strip" aria-label="Últimos 7 días"></div>
 <p style="margin:-6px 0 14px;text-align:center"><button class="link" id="hoy" hidden>Volver a hoy</button></p>
@@ -191,6 +210,22 @@ option{background:#171A1D}
   <input id="afile" type="file" accept="image/*" hidden>
   <p class="empty"><button class="link" id="aundo" hidden>Deshacer lo último</button> <button class="link" id="akey">Cambiar clave de Gemini</button></p>
 </section>
+<details class="card fold" aria-label="Agregar comida"><summary>Agregar manualmente<i></i></summary>
+<div class="tabs" id="tabs"></div>
+  <div class="add">
+    <input id="q" list="foods" placeholder="Buscar alimento (ej: palta)" autocomplete="off" aria-label="Alimento">
+    <input id="g" type="number" min="0.1" step="any" value="100" aria-label="Cantidad"><select id="gu" aria-label="Unidad" disabled><option value="g">gramos</option></select>
+    <button class="go" id="addb">Agregar</button>
+  </div>
+  <datalist id="foods"></datalist>
+  <p class="empty" id="msg">Si el alimento no está en la lista, lo busco en internet. Los gramos son del alimento tal como lo comés.</p>
+  <div class="photo" style="display:none"><button class="go" data-cam>Sacar foto</button><button class="go alt" data-up>Subir foto</button></div>
+  <input id="fcam" type="file" accept="image/*" capture="environment" hidden><input id="fup" type="file" accept="image/*" hidden>
+  <p class="empty" id="pm"></p>
+  <div id="cd"></div>
+  <div id="ph"></div>
+  <div id="cam" hidden><video id="cv" autoplay playsinline muted></video><div><button class="go" data-snap>Capturar</button> <button class="link" data-closecam>Cancelar</button></div></div>
+</details>
 <section class="card" aria-label="Resumen">
   <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg1" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#008A4B"/><stop offset="1" stop-color="#00E676"/></linearGradient></defs><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" pathLength="100"/></svg><div class="kcal"><b id="kc">0</b><span id="kcm">de 2000 kcal</span></div></div>
   <p class="empty" id="bkd" style="margin:6px 0 0"></p>
@@ -199,12 +234,25 @@ option{background:#171A1D}
   <div class="grid" id="macros" style="margin-top:8px"></div>
 </section>
 
-<section class="card" aria-label="Micronutrientes">
-  <h2>Micronutrientes</h2>
-  <div class="grid" id="micros"></div>
+
+
+
+<details class="card fold" aria-label="Micronutrientes"><summary>Micronutrientes<i></i></summary>
+<div class="grid" id="micros"></div>
   <p class="empty">El sodio es un máximo: la barra se pone roja si te pasás.</p>
+</details>
+<section class="card" aria-label="Comidas">
+  <h2 id="mh">Comidas de hoy</h2>
+  <div id="meals"></div>
 </section>
 
+<div class="meta">
+  
+  <button class="link" id="reset">Vaciar este día</button><button class="link" id="exp">Exportar datos</button><button class="link" id="imp">Importar datos</button><input id="impf" type="file" accept="application/json,.json" hidden>
+</div>
+<p class="empty">Valores aproximados por cada 100 g, basados en tablas nutricionales generales. Es una guía, no un consejo médico.</p>
+</div>
+<div id="tb" hidden>
 <section class="card" id="wt" aria-label="Agua">
   <h2>Agua</h2>
   <div class="kcal"><b id="wl">0</b><span>litros <span id="wg"></span></span></div>
@@ -219,77 +267,21 @@ option{background:#171A1D}
   </div>
   <p class="empty">Cada termo de mate cuenta como 1 litro de agua.</p>
 </section>
-
-<section class="card" aria-label="Agregar comida">
-  <h2>Agregar alimento</h2>
-  <div class="tabs" id="tabs"></div>
-  <div class="add">
-    <input id="q" list="foods" placeholder="Buscar alimento (ej: palta)" autocomplete="off" aria-label="Alimento">
-    <input id="g" type="number" min="0.1" step="any" value="100" aria-label="Cantidad"><select id="gu" aria-label="Unidad" disabled><option value="g">gramos</option></select>
-    <button class="go" id="addb">Agregar</button>
-  </div>
-  <datalist id="foods"></datalist>
-  <p class="empty" id="msg">Si el alimento no está en la lista, lo busco en internet. Los gramos son del alimento tal como lo comés.</p>
-  <div class="photo" style="display:none"><button class="go" data-cam>Sacar foto</button><button class="go alt" data-up>Subir foto</button></div>
-  <input id="fcam" type="file" accept="image/*" capture="environment" hidden><input id="fup" type="file" accept="image/*" hidden>
-  <p class="empty" id="pm"></p>
-  <div id="cd"></div>
-  <div id="ph"></div>
-  <div id="cam" hidden><video id="cv" autoplay playsinline muted></video><div><button class="go" data-snap>Capturar</button> <button class="link" data-closecam>Cancelar</button></div></div>
-</section>
-
-<section class="card" aria-label="Comidas">
-  <h2 id="mh">Comidas de hoy</h2>
-  <div id="meals"></div>
-</section>
-
-<div class="meta">
-  
-  <button class="link" id="reset">Vaciar este día</button><button class="link" id="exp">Exportar datos</button><button class="link" id="imp">Importar datos</button><input id="impf" type="file" accept="application/json,.json" hidden>
-</div>
-<p class="empty">Valores aproximados por cada 100 g, basados en tablas nutricionales generales. Es una guía, no un consejo médico.</p>
-</div>
-<div id="tb" hidden>
-<section class="card red" aria-label="Resumen de gasto">
-  <div class="kcal"><b id="bk">0</b><span>kcal gastadas</span></div>
-  <p class="empty" id="bd"></p>
-  <div id="bn"></div>
-</section>
-<section class="card" aria-label="Registrar actividad">
-  <h2>Registrar actividad</h2>
-  <label>Pasos del día <input id="bs" type="number" min="0" step="100" placeholder="ej: 8000"></label>
-  <label style="margin-top:10px">Tu peso (kg) <input id="bw" type="number" min="30" max="250" step="0.5"></label>
-  <h2 style="margin-top:16px">¿Hiciste ejercicio?</h2>
-  <p class="empty">Podés elegir más de uno.</p>
-  <div class="tabs" id="bt"></div>
-  <div id="bm"></div>
-  <p class="empty">Estimación aproximada según tu peso. Pasos: 0,04 kcal por paso. Calistenia: 4 METs. Gimnasio: entre 3 y 6,5 METs según tus series por hora. Cardio: se calcula con la velocidad y la inclinación o resistencia (caminadora con fórmula ACSM; correr, unas 1 kcal por kg y km; bicicleta según velocidad). Si tus pasos incluyen el cardio, puede haber superposición.</p>
-</section>
 </div>
 <div id="ts" hidden>
 <div class="nav"><button data-wk="1" aria-label="Semana anterior">‹</button><p class="sub" id="wkt"></p><button id="wknext" data-wk="-1" aria-label="Semana siguiente">›</button></div>
 <section class="card" aria-label="Calorías por día"><h2>Calorías por día</h2><div id="wkc"></div></section>
 <section class="card" aria-label="Promedios"><h2>Promedios</h2><div id="wka"></div></section>
 <section class="card" aria-label="Micronutrientes promedio"><h2>Micronutrientes (promedio)</h2><div class="grid" id="wkm"></div></section>
-<section class="card" aria-label="Agua y gasto"><h2>Agua y gasto</h2><div id="wkw"></div></section>
+<section class="card" aria-label="Agua"><h2>Agua</h2><div id="wkw"></div></section>
 </div>
-<div id="tc" hidden>
-<div class="tabs"><button data-cfg="p" aria-pressed="true">Preferencias</button><button data-cfg="a" aria-pressed="false">Mis alimentos</button><button data-cfg="r" aria-pressed="false">Mis recetas</button></div>
+<div id="tc" hidden role="dialog" aria-modal="true" aria-label="Configuración"><div class="sheet">
+<div class="top"><h1>Configuración</h1><button class="x" data-pg="c" aria-label="Cerrar">×</button></div>
+<div class="tabs"><button data-cfg="p" aria-pressed="true">Objetivo</button><button data-cfg="a" aria-pressed="false">Mis alimentos</button><button data-cfg="r" aria-pressed="false">Mis recetas</button></div>
 <div id="cp">
-<section class="card" aria-label="Tus calorías"><div id="pr"></div></section>
-<section class="card" aria-label="Preferencias">
-  <h2>Tu objetivo</h2>
-  <div class="tabs" id="po"></div>
-  <h2 style="margin-top:14px">Tus datos</h2>
-  <div class="g2">
-   <label>Peso (kg) <input id="pw" type="number" min="30" max="250" step="0.5"></label>
-   <label>Altura (cm) <input id="ph" type="number" min="100" max="230"></label>
-   <label>Edad <input id="pa" type="number" min="14" max="100"></label>
-   <label>Sexo <select id="ps"><option value="m">Masculino</option><option value="f">Femenino</option></select></label>
-  </div>
-  <label style="margin-top:10px">Actividad diaria <select id="pact"><option value="1.2">Sedentaria: casi todo el día sentado</option><option value="1.375">Ligera: te movés un poco</option><option value="1.55">Moderada: mucho tiempo de pie o caminando</option><option value="1.725">Alta: trabajo físico</option><option value="1.9">Muy alta: trabajo físico intenso</option></select></label>
-  <p class="empty">Elegila sin contar tus entrenamientos: los que cargues en la pestaña Gasto se suman aparte a tu meta. Las calorías de mantenimiento se calculan con la fórmula de Mifflin-St Jeor y son una estimación.</p>
-</section>
+<section class="card" aria-label="Objetivo"><h2>Tu objetivo de calorías</h2>
+<label class="goal">Calorías por día <input id="goalin" type="number" inputmode="numeric" min="800" max="6000" step="10"></label>
+<p class="empty">Entre 800 y 6000 kcal. Se guarda solo.</p></section>
 </div>
 <div id="ca" hidden>
 <section class="card" aria-label="Nuevo alimento">
@@ -341,7 +333,8 @@ option{background:#171A1D}
 </section>
 <section class="card" aria-label="Mis recetas"><h2>Mis recetas</h2><div id="rl"></div><p class="empty">Para usar una receta, buscala por nombre en la pestaña Alimentación y cargá cuántas porciones comiste (o los gramos).</p></section>
 </div>
-</div>
+</div></div>
+
 </main>
 <script>
 // nombre, kcal, prot, carb, grasa, fibra, calcio, hierro, potasio, vitC, magnesio, sodio (por 100 g)
@@ -411,7 +404,7 @@ $("micros").innerHTML=MIC.map(([l,u,k,g])=>bar(l,t[k],g,u,"var(--ok)",l.includes
 $("meals").innerHTML=MEALS.map(([id,name])=>{const it=M[id],mt=tot(it);
 return `<div class="meal"><h3>${name}<span>${n(mt[1])} kcal</span></h3>`+(it.length?it.map(([i,g,u,lb],j)=>`<div class="it"><div>${F[i][0]} · ${u?`${n(u)} ${lb} (${n(g)} g)`:`${n(g)} g`}<small>${n(F[i][1]*g/100)} kcal · P ${n(F[i][2]*g/100,1)} · C ${n(F[i][3]*g/100,1)} · G ${n(F[i][4]*g/100,1)}</small></div><button data-m="${id}" data-j="${j}" aria-label="Quitar ${F[i][0]}">×</button></div>`).join(""):`<p class="empty">Todavía no agregaste nada.</p>`)+`</div>`}).join("");
 $("tabs").innerHTML=MEALS.map(([id,name])=>`<button data-t="${id}" aria-pressed="${id===cur}">${name}</button>`).join("");
-$("tf").hidden=pane!=="f";$("tb").hidden=pane!=="g";$("tc").hidden=pane!=="c";$("ts").hidden=pane!=="s";$("cp").hidden=cfg!=="p";$("ca").hidden=cfg!=="a";$("cr").hidden=cfg!=="r";document.querySelectorAll("[data-cfg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cfg===cfg));if(pane==="c"){foodList();recList()}$("dn").hidden=pane==="c"||pane==="s";document.querySelectorAll("[data-pg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pg===pane));if(!keep){burnForm();profForm()}burnSummary();profSummary();waterRender();if(pane==="s")weekRender();save()}
+const bs=pane==="c"?back:pane;document.body.style.overflow=pane==="c"?"hidden":"";$("tf").hidden=bs!=="f";$("tb").hidden=bs!=="g";$("tc").hidden=pane!=="c";$("ts").hidden=bs!=="s";if(document.activeElement!==$("goalin"))$("goalin").value=S.goal;$("cp").hidden=cfg!=="p";$("ca").hidden=cfg!=="a";$("cr").hidden=cfg!=="r";document.querySelectorAll("[data-cfg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cfg===cfg));if(pane==="c"){foodList();recList()}$("dn").hidden=bs==="s";document.querySelectorAll("[data-pg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pg===(x.closest("#nav")?bs:pane)));waterRender();if(bs==="s")weekRender();save()}
 // columnas de F: 5=fibra,6=calcio,7=hierro,8=potasio,9=vitC,10=magnesio,11=sodio; MIC usa índices de F
 function val(t,k){return t[k+1]}
 function fillList(){$("foods").innerHTML=F.filter(f=>!f[14]).map(f=>`<option value="${f[0].replace(/"/g,"")}">`).join("")}fillList();
@@ -535,7 +528,6 @@ document.addEventListener("input",e=>{const x=e.target;
  if(x.id==="wml"){ww().ml=Math.max(0,parseInt(x.value)||0);render(true)}
  else if(x.id==="wmt"){ww().mate=Math.max(0,parseFloat(x.value)||0);render(true)}
  else if(x.id==="wgo"){const v=parseFloat(x.value);if(v>=0.5&&v<=10){S.waterGoal=v;render(true)}}});
-document.querySelector('[aria-label="Agregar comida"]').after($("wt"));
 function uOf(i){return U[F[i][0]]||F[i][12]||null}
 let atm=null,aBusy=false;const failed=new Set();
 function autoCheck(){clearTimeout(atm);const q=$("q").value.trim(),ql=q.toLowerCase();
@@ -566,7 +558,7 @@ function weekRender(){
  $("wka").innerHTML=nL?`<div class="kcal"><b>${n(av(1))}</b><span>kcal por día, promedio de ${nL} ${nL===1?"día registrado":"días registrados"}</span></div><p class="empty">Dentro de tu meta: ${L.filter(x=>x.t[1]<=x.bud).length} de ${nL}.</p><div class="grid">`+bar("Proteína",av(2),G*.2/4,"g","var(--p)")+bar("Carbohidratos",av(3),G*.5/4,"g","var(--c)")+bar("Grasas",av(4),G*.3/9,"g","var(--f)")+`</div>`:`<p class="empty">Todavía no hay comidas registradas en esta semana.</p>`;
  $("wkm").innerHTML=nL?MIC.map(([l,u,k,g])=>bar(l,av(k),g,u,"var(--ok)",l.includes("máx"))).join(""):"";
  const Wd=days.filter(x=>x.wl>0),Bd=days.filter(x=>x.B>0),wa=Wd.length?Wd.reduce((s,x)=>s+x.wl,0)/Wd.length:0,ba=Bd.length?Bd.reduce((s,x)=>s+x.B,0)/Bd.length:0,wg=S.waterGoal>0?S.waterGoal:2.5;
- $("wkw").innerHTML=bar("Agua promedio (incluye mate)",wa,wg,"L","var(--p)")+`<p class="empty">${Wd.length?`Promedio de ${Wd.length} ${Wd.length===1?"día":"días"} con agua registrada.`:"Todavía no registraste agua en esta semana."}</p><div class="kcal" style="margin-top:10px"><b style="color:var(--r)">${n(ba)}</b><span>kcal de gasto por día${Bd.length?`, promedio de ${Bd.length} ${Bd.length===1?"día":"días"} con actividad`:". Sin actividad registrada"}</span></div>`}
+ $("wkw").innerHTML=bar("Agua promedio (incluye mate)",wa,wg,"L","var(--p)")+`<p class="empty">${Wd.length?`Promedio de ${Wd.length} ${Wd.length===1?"día":"días"} con agua registrada.`:"Todavía no registraste agua en esta semana."}</p>`}
 let cfg="p",foodEdit=-1,RD={ing:[],edit:-1},rlast=-2;
 const plu=s=>/[aeiou]$/i.test(s)?s+"s":/z$/i.test(s)?s.slice(0,-1)+"ces":s+"es";
 const cu=s=>String(s).replace(/[<>&"'`]/g,"").trim().slice(0,50);
@@ -622,7 +614,7 @@ $("fsave").onclick=foodSave;$("fcancel").onclick=foodClear;$("radd").onclick=rec
 ["rs","ru","rw"].forEach(id=>$(id).addEventListener("input",recDraft));
 $("rq").addEventListener("input",rUnit);$("rq").addEventListener("change",rUnit);
 $("rq").addEventListener("keydown",e=>{if(e.key==="Enter")recAdd()});
-function budgetNote(Bc){const r=calcProf();let s;
+function budgetNote(Bc){return `Meta: ${n(S.goal)} kcal.`;const r=calcProf();let s;
  if(r&&S.goal===r.goal){const d=r.goal-r.tdee;s=`Base de mantenimiento: ${n(r.tdee)} kcal`+(d?`, ${d>0?"más":"menos"} ${n(Math.abs(d))} por tu objetivo`:"")}
  else s=`Meta: ${n(S.goal)} kcal`;
  return s+(Bc?`, más ${n(Bc)} kcal (15% de tu gasto).`:".")}
@@ -648,7 +640,7 @@ function blockHTML(k,b){const mn=b.min||{};
  if(k==="gym")return `<div class="blk"><b>Gimnasio</b><div class="g2"><label>Minutos <input type="number" min="1" max="600" step="5" data-min="gym" value="${mn.gym||60}"></label><label>Series totales <input type="number" min="0" max="200" data-f="sets" value="${b.sets==null?15:b.sets}"></label></div><p class="empty" id="gi"></p></div>`;
  return (b.cardio||[]).map((c,i)=>{const d=CT[c.t]||CT.tm;return `<div class="blk"><div class="bh"><b>Cardio ${i+1}</b><button data-delc="${i}" aria-label="Quitar cardio ${i+1}">×</button></div><label>Tipo <select data-c="${i}">${Object.keys(CT).map(t=>`<option value="${t}"${c.t===t?" selected":""}>${CT[t].n}</option>`).join("")}</select></label><div class="g2"><label>Duración (min) <input type="number" min="1" max="600" step="5" data-c="${i}" data-f="min" value="${c.min||0}"></label><label>Velocidad (km/h) <input type="number" min="0" max="60" step="0.5" data-c="${i}" data-f="sp" value="${c.sp||0}"></label>${d.vl?`<label>${d.vl} <input type="number" min="0" max="${c.t==="spin"?10:15}" step="0.5" data-c="${i}" data-f="v" value="${c.v||0}"></label>`:""}</div><p class="empty" data-cc="${i}"></p></div>`}).join("")+`<button class="link" data-addc>+ Agregar otro cardio</button>`}
 function burnParts(day){const b=S.burn[day]||{},w=S.weight||70,mn=b.min||{};let ex=0;(b.ex||[]).forEach(k=>{if(k==="cal")ex+=4*w*((mn.cal||0)/60);else if(k==="gym")ex+=gymInfo(b).met*w*((mn.gym||0)/60);else if(k==="car")(b.cardio||[]).forEach(c=>{ex+=cardioMET(c)*w*((c.min||0)/60)})});return [Math.round((b.steps||0)*0.04*w/70),Math.round(ex)]}
-function burnKcal(day){const p=burnParts(day);return p[0]+p[1]}
+function burnKcal(day){return 0}
 function burnForm(){const b=S.burn[view]||{steps:0,ex:[],min:{}};
  $("bs").value=b.steps||"";$("bw").value=S.weight;
  $("bt").innerHTML=Object.keys(EXN).map(k=>`<button data-ex="${k}" aria-pressed="${(b.ex||[]).includes(k)}">${EXN[k]}</button>`).join("");
@@ -723,6 +715,7 @@ $("amic").onclick=()=>{if(rec){rec.stop();return}
  rec.onerror=()=>aSay("No pude escucharte. Revisá el permiso del micrófono.");
  rec.onend=()=>{rec=null;$("amic").setAttribute("aria-pressed","false")};
  rec.start();$("amic").setAttribute("aria-pressed","true")};
+$("goalin").onchange=e=>{const v=Math.round(+e.target.value);if(v)S.goal=Math.max(800,Math.min(6000,v));e.target.value=S.goal;render(true)};
 recClear();foodClear();
 render();
 </script>
