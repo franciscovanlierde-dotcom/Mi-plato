@@ -118,6 +118,27 @@ button.go.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .it button.link{font-size:14px;padding:4px 6px}
 details summary{cursor:pointer;color:var(--mut);font-size:14px;margin:12px 0 6px}
 @media (max-width:520px){.add #rq{grid-column:1/-1}}
+
+/* Vidrio */
+:root{--gl:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--sh:0 10px 30px rgba(28,70,52,.13);--card:rgba(255,255,255,.6);--line:rgba(40,80,62,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl:rgba(40,56,50,.48);--edge:rgba(255,255,255,.14);--sh:0 10px 30px rgba(0,0,0,.35);--card:rgba(36,50,45,.6);--line:rgba(255,255,255,.11)}}
+body{min-height:100vh}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 10% 8%,rgba(76,192,131,.45),transparent),radial-gradient(55% 40% at 95% 30%,rgba(107,149,240,.38),transparent),radial-gradient(70% 45% at 40% 95%,rgba(240,184,60,.28),transparent),var(--bg)}
+.card,.blk{background:var(--gl);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--sh),inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.blk{border-radius:18px;box-shadow:none}
+.tabs button,.strip button,.nav button,#gear,button.go,.cand{border-radius:999px;border-color:var(--edge);box-shadow:inset 0 1px 0 var(--edge),0 3px 10px rgba(0,0,0,.07)}
+.strip button,.cand{border-radius:18px}
+input,select{border-radius:14px}
+button:active{transform:scale(.96)}
+#ai textarea{display:block;width:100%;min-height:92px;resize:vertical;font:inherit;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.acts button{width:48px;height:48px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 1px 0 var(--edge),0 4px 12px rgba(0,0,0,.12)}
+.acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acts #asend{background:var(--ok);color:#fff}
+.acts #amic[aria-pressed="true"]{background:var(--r);color:#fff}
+.msg{padding:9px 14px;border-radius:18px;margin:0 0 8px;width:fit-content;max-width:88%;background:var(--card);white-space:pre-line}
+.msg.me{margin-left:auto;background:var(--ok);color:#fff}
+#aprev img{max-height:110px;border-radius:16px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -130,6 +151,19 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin:12px 0 6px
 </div>
 
 <div id="tf">
+<section class="card" id="ai" aria-label="Asistente">
+  <h2>¿Qué comiste?</h2>
+  <div id="alog" aria-live="polite"></div>
+  <textarea id="atx" aria-label="Contá qué comiste" placeholder="Ej: almorcé dos milanesas con puré y tomé un vaso de agua"></textarea>
+  <div id="aprev"></div>
+  <div class="acts">
+   <button id="apic" type="button" aria-label="Agregar foto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+   <button id="amic" type="button" aria-label="Dictar" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <button id="asend" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+  <input id="afile" type="file" accept="image/*" hidden>
+  <p class="empty"><button class="link" id="aundo" hidden>Deshacer lo último</button> <button class="link" id="akey">Cambiar clave de Gemini</button></p>
+</section>
 <section class="card" aria-label="Resumen">
   <div class="kcal"><b id="kc">0</b><span id="kcm">de 2000 kcal</span></div>
   <p class="empty" id="bkd" style="margin:6px 0 0"></p>
@@ -616,6 +650,52 @@ $("exp").onclick=()=>{const b=new Blob([JSON.stringify(toStore())],{type:"applic
 $("imp").onclick=()=>$("impf").click();
 $("impf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d||typeof d.days!=="object")throw 0;localStorage.setItem(K,JSON.stringify(d));location.reload()}catch(x){alert("El archivo no es válido.")}})};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+
+const GK="plato-gem",MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-flash-latest"];
+let aImg=null,aHist=[],aLast=null,aSending=false,rec=null;
+function aSay(t,me){const p=document.createElement("p");p.className="msg"+(me?" me":"");p.textContent=t;$("alog").append(p);while($("alog").children.length>6)$("alog").firstChild.remove();return p}
+function aKey(force){let k="";try{k=localStorage.getItem(GK)||""}catch(e){}
+ if(!k||force){const v=(prompt("Pegá tu clave de Gemini. Se guarda solo en este celular.")||"").trim();if(v){k=v;try{localStorage.setItem(GK,v)}catch(e){}}}return k}
+const shrink=async f=>{const im=await createImageBitmap(f),q=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*q);c.height=Math.round(im.height*q);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8)};
+async function gemini(key,parts){
+ const sys=`Sos el asistente de una app argentina de nutrición. Hablás en castellano rioplatense, breve. Fecha cargada: ${view}. Comida elegida: ${cur} (d desayuno, a almuerzo, m merienda, c cena). Meta: ${S.goal} kcal. Ya comido: ${Math.round(tot([].concat(...Object.values(dm())))[1])} kcal. Si la persona cuenta o muestra algo que comió, ponelo en items con gramos estimados y valores de la porción completa (no por 100 g). Si solo pregunta, items vacío. agua_ml: solo agua que diga haber tomado. No repitas lo ya registrado en la charla. Respondé solo JSON: {"respuesta":"","agua_ml":0,"items":[{"comida":"d|a|m|c","nombre":"","gramos":0,"kcal":0,"prot":0,"carb":0,"grasa":0,"fibra":0,"calcio_mg":0,"hierro_mg":0,"potasio_mg":0,"vitC_mg":0,"magnesio_mg":0,"sodio_mg":0}]}`;
+ let status=0;
+ for(const m of MODELS){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[...aHist,{role:"user",parts}],generationConfig:{responseMimeType:"application/json"}})});
+  if(r.ok){const d=await r.json();return JSON.parse(d.candidates[0].content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(""))}
+  status=r.status;if(![404,429,500,503].includes(status))break}
+ throw {status}}
+async function aSend(){
+ const text=$("atx").value.trim();if(aSending||(!text&&!aImg))return;const key=aKey();if(!key)return;
+ if(rec)rec.stop();aSending=true;const img=aImg,shown=text||"Te mando una foto de lo que comí.";
+ aSay((img?"📷 ":"")+shown,true);const wait=aSay("Pensando…");
+ try{const parts=[{text:shown}];if(img)parts.push({inlineData:{mimeType:"image/jpeg",data:img.split(",")[1]}});
+  const r=await gemini(key,parts),added=[],day=view;
+  (r.items||[]).forEach(it=>{const g=Math.round(Number(it.gramos));if(!(g>0))return;
+   const row=[cl(it.nombre),...["kcal","prot","carb","grasa","fibra","calcio_mg","hierro_mg","potasio_mg","vitC_mg","magnesio_mg","sodio_mg"].map(k=>Math.max(0,Number(it[k])||0)*100/g)];row[14]=1;
+   const m=["d","a","m","c"].includes(it.comida)?it.comida:cur,e=[regFood(row),g];dm()[m].push(e);added.push([m,e])});
+  const water=Math.max(0,Number(r.agua_ml)||0);if(water)ww().ml=(ww().ml||0)+water;
+  const list=added.map(([m,[i,g]])=>`${MEALS.find(x=>x[0]===m)[1]}: ${F[i][0]}, ${n(g)} g, ${n(F[i][1]*g/100)} kcal`);
+  if(water)list.push(`Agua: +${n(water)} ml`);
+  wait.textContent=[r.respuesta,...list].filter(Boolean).join("\n")||"No entendí, probá de nuevo.";
+  aHist.push({role:"user",parts:[{text:shown}]},{role:"model",parts:[{text:JSON.stringify(r)}]});aHist=aHist.slice(-8);
+  if(list.length){aLast={day,added,water};$("aundo").hidden=false}
+  $("atx").value="";aImg=null;$("aprev").innerHTML="";render()}
+ catch(e){const c=e&&e.status;wait.textContent=c===429?"Llegaste al límite gratis. Probá en un rato.":[400,401,403].includes(c)?"Gemini rechazó el pedido. Revisá la clave con el botón de abajo.":"No pude conectarme con Gemini. Revisá internet y probá de nuevo."}
+ finally{aSending=false}}
+$("asend").onclick=aSend;
+$("akey").onclick=()=>aKey(true);
+$("apic").onclick=()=>$("afile").click();
+$("afile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{aImg=await shrink(f);$("aprev").innerHTML=`<img src="${aImg}" alt="Foto lista para enviar">`}catch(x){aSay("No pude leer esa foto.")}};
+$("aundo").onclick=()=>{if(!aLast)return;const d=S.days[aLast.day];if(d)aLast.added.forEach(([m,e])=>{const j=d[m].indexOf(e);if(j>=0)d[m].splice(j,1)});
+ const w=S.water[aLast.day];if(w&&aLast.water)w.ml=Math.max(0,w.ml-aLast.water);aLast=null;aHist=[];$("aundo").hidden=true;aSay("Listo, lo saqué.");render()};
+$("amic").onclick=()=>{if(rec){rec.stop();return}
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){aSay("Este navegador no permite dictar. Usá el micrófono del teclado.");return}
+ const base=$("atx").value.trim();rec=new R();rec.lang="es-AR";rec.interimResults=true;
+ rec.onresult=e=>{$("atx").value=(base+" "+[...e.results].map(x=>x[0].transcript).join("")).trim()};
+ rec.onerror=()=>aSay("No pude escucharte. Revisá el permiso del micrófono.");
+ rec.onend=()=>{rec=null;$("amic").setAttribute("aria-pressed","false")};
+ rec.start();$("amic").setAttribute("aria-pressed","true")};
 recClear();foodClear();
 render();
 </script>
