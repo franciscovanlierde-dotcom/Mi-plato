@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el celular para que abra sin conexión.
-const C = "plato-v5";
-const ARCHIVOS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const C = "nutria-v6";
+const ARCHIVOS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "logo.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ARCHIVOS)));

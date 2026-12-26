@@ -2,16 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Mi plato del día</title>
+<title>Nutr.ia</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2f8f5b">
+<meta name="theme-color" content="#08090A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mi plato">
+<meta name="apple-mobile-web-app-title" content="Nutr.ia">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Contador de macronutrientes y micronutrientes para las comidas de un día. Se agregan alimentos por gramos a desayuno, almuerzo, merienda y cena y se ven calorías, proteínas, carbohidratos, grasas, fibra, calcio, hierro y más contra metas diarias. Parecido a un diario de comidas o app de tracking nutricional.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f2f6f3;--card:#fff;--ink:#14211c;--mut:#5d6f67;--line:#dbe5df;--ok:#2f8f5b;--p:#3b6fd4;--c:#e0a21b;--f:#d9576b;--warn:#c0392b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -19,7 +19,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0f1714;--card:#18231e;--ink:#e8f1ec;--mut:#93a89d;--line:#28382f;--ok:#4cc083;--p:#6b95f0;--c:#f0b83c;--f:#ef7b8d;--warn:#ff7b6b;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Manrope",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:30px;font-weight:800;margin:0 0 2px;letter-spacing:-.02em}
 h2{font-size:18px;margin:0 0 10px;font-weight:600}
@@ -139,12 +139,39 @@ button:active{transform:scale(.96)}
 .msg{padding:9px 14px;border-radius:18px;margin:0 0 8px;width:fit-content;max-width:88%;background:var(--card);white-space:pre-line}
 .msg.me{margin-left:auto;background:var(--ok);color:#fff}
 #aprev img{max-height:110px;border-radius:16px;margin-top:8px}
+
+/* Nutr.ia */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#08090A;--ink:#F4F5F6;--mut:#9aa1a9;--card:rgba(23,26,29,.72);--gl:rgba(23,26,29,.55);--edge:rgba(200,205,211,.16);--line:rgba(200,205,211,.13);--ok:#00E676;--p:#C8CDD3;--c:#00E676;--f:#008A4B;--warn:#ff6b6b;--r:#ff6b6b;--sh:0 18px 40px rgba(0,0,0,.45);color-scheme:dark}
+body::after{background:radial-gradient(55% 35% at 100% 0%,rgba(0,230,118,.2),transparent),radial-gradient(60% 40% at 0% 45%,rgba(0,138,75,.24),transparent),radial-gradient(70% 35% at 70% 100%,rgba(200,205,211,.12),transparent),#08090A}
+main{padding-bottom:120px}
+.card{padding:20px;margin-bottom:16px;background:linear-gradient(160deg,rgba(244,245,246,.075),transparent 40%),var(--gl)}
+h2{letter-spacing:-.01em;color:var(--p)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:30px}
+.brand h1 span{color:var(--ok)}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(92%,460px);z-index:20;margin:0;padding:6px;border-radius:999px;background:rgba(23,26,29,.6);border:1px solid var(--edge);box-shadow:var(--sh),inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);flex-wrap:nowrap}
+#nav button{background:transparent;border-color:transparent;box-shadow:none;padding:12px 4px;min-width:0}
+.tabs button[aria-pressed="true"],#nav button[aria-pressed="true"],#bt button[aria-pressed="true"],button.go:not(.alt),.acts #asend,.msg.me{background:linear-gradient(135deg,#00E676,#008A4B);border-color:transparent;color:#08090A;font-weight:800}
+.ring{position:relative;width:min(250px,80%);aspect-ratio:1;margin:0 auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:9;stroke-linecap:round}
+.ring circle{stroke:rgba(200,205,211,.12)}
+.ring #arc{stroke:url(#rg1);filter:drop-shadow(0 0 5px rgba(0,230,118,.55));transition:stroke-dasharray .6s}
+.ring .kcal{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring .kcal b{font-size:52px}
+#bkd{text-align:center}
+.bar{height:7px}
+#ai{border-color:rgba(0,230,118,.3)}
+#ai h2{color:var(--ink);font-size:21px}
+#ai textarea{background:rgba(8,9,10,.55)}
+input,select{background:rgba(8,9,10,.55);color:var(--ink)}
+option{background:#171A1D}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>Mi plato del día</h1><button id="gear" data-pg="c" aria-pressed="false" aria-label="Configuración" title="Configuración">⚙︎</button></div>
-<div class="tabs" style="margin-bottom:14px"><button data-pg="f" aria-pressed="true">Alimentación</button><button data-pg="g" aria-pressed="false">Gasto</button><button data-pg="s" aria-pressed="false">Semana</button></div>
+<div class="top"><div class="brand"><img src="logo.png" alt="" width="52" height="52"><h1>Nutr<span>.ia</span></h1></div><button id="gear" data-pg="c" aria-pressed="false" aria-label="Configuración" title="Configuración">⚙︎</button></div>
+<nav class="tabs" id="nav" aria-label="Secciones"><button data-pg="f" aria-pressed="true">Alimentación</button><button data-pg="g" aria-pressed="false">Gasto</button><button data-pg="s" aria-pressed="false">Semana</button></nav>
 <div id="dn"><div class="nav"><button id="prev" aria-label="Día anterior">‹</button><p class="sub" id="fecha" aria-live="polite"></p><button id="next" aria-label="Día siguiente">›</button></div>
 <div class="strip" id="strip" aria-label="Últimos 7 días"></div>
 <p style="margin:-6px 0 14px;text-align:center"><button class="link" id="hoy" hidden>Volver a hoy</button></p>
@@ -165,7 +192,7 @@ button:active{transform:scale(.96)}
   <p class="empty"><button class="link" id="aundo" hidden>Deshacer lo último</button> <button class="link" id="akey">Cambiar clave de Gemini</button></p>
 </section>
 <section class="card" aria-label="Resumen">
-  <div class="kcal"><b id="kc">0</b><span id="kcm">de 2000 kcal</span></div>
+  <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg1" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#008A4B"/><stop offset="1" stop-color="#00E676"/></linearGradient></defs><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" pathLength="100"/></svg><div class="kcal"><b id="kc">0</b><span id="kcm">de 2000 kcal</span></div></div>
   <p class="empty" id="bkd" style="margin:6px 0 0"></p>
   <div class="plate" id="plate" aria-hidden="true"></div>
   <div class="leg" id="leg"></div>
@@ -375,7 +402,7 @@ function bar(label,val,goal,unit,col,max){const p=Math.min(100,val/goal*100),ove
 return `<div class="row"><div class="t"><span>${label}</span><span>${n(val,unit==="g"||unit==="L"?1:0)} / ${n(goal,unit==="L"?1:0)} ${unit}</span></div><div class="bar"><i style="width:${p}%;background:${over?"var(--warn)":col}"></i></div></div>`}
 function render(keep){
 const M=S.days[view]||{d:[],a:[],m:[],c:[]},all=[].concat(...Object.values(M)),t=tot(all),G=S.goal,B=burnKcal(view),Bc=Math.round(B*.15);navRender(G);
-$("kc").textContent=n(t[1]);$("kcm").textContent=`de ${n(G+Bc)} kcal`;$("bkd").textContent=budgetNote(Bc);
+$("kc").textContent=n(t[1]);const pc=Math.min(100,t[1]/(G+Bc)*100);$("arc").style.strokeDasharray=pc+" 100";$("arc").style.opacity=pc?1:0;$("arc").style.stroke=t[1]>G+Bc?"var(--warn)":"url(#rg1)";$("kcm").textContent=`de ${n(G+Bc)} kcal`;$("bkd").textContent=budgetNote(Bc);
 const pk=t[2]*4,ck=t[3]*4,fk=t[4]*9,s=pk+ck+fk||1;
 $("plate").innerHTML=`<i style="width:${pk/s*100}%;background:var(--p)"></i><i style="width:${ck/s*100}%;background:var(--c)"></i><i style="width:${fk/s*100}%;background:var(--f)"></i>`;
 $("leg").innerHTML=[["Proteína",pk,"--p"],["Carbohidratos",ck,"--c"],["Grasas",fk,"--f"]].map(([a,v,c])=>`<span><i class="dot" style="background:var(${c})"></i>${a} <b>${n(v/s*100)}%</b></span>`).join("");
